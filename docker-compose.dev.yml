@@ -1,0 +1,48 @@
+services:
+  client:
+    image: blogapp-client-dev
+    build:
+      context: ./client
+      dockerfile: dev.Dockerfile
+    volumes:
+      - ./client/:/usr/src/app
+    environment:
+      - DOCKER_ENV=true
+    container_name: blogapp-client-dev
+  
+  server:
+    image: blogapp-server-dev
+    build:
+      context: ./server
+      dockerfile: dev.Dockerfile
+    volumes:
+      - ./server/:/usr/src/app
+    environment:
+      - PORT=3003
+      - MONGODB_URI=mongodb://mongo:27017/bloglistApp
+      - JWT_SECRET=kalibata
+    depends_on:
+      - mongo
+    container_name: blogapp-server-dev
+
+  mongo:
+    image: mongo
+    volumes:
+      - mongo_data:/data/db
+  
+  nginx:
+    image: nginx:1.29
+    volumes:
+      - ./nginx.dev.conf:/etc/nginx/nginx.conf:ro
+    ports:
+      - 8080:80
+    container_name: reverse-proxy
+    depends_on:
+      - client
+      - server
+
+  debug-helper:
+    image: busybox
+
+volumes:
+  mongo_data:
