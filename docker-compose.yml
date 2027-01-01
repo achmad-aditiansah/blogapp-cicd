@@ -1,0 +1,39 @@
+services:
+  client:
+    image: blogapp-client
+    build:
+      context: ./client
+      dockerfile: Dockerfile
+    container_name: blogapp-client
+
+  server:
+    image: blogapp-server
+    build:
+      context: ./server
+      dockerfile: Dockerfile
+    environment:
+      - PORT=3003
+      - MONGODB_URI=mongodb://mongo:27017/bloglistApp
+      - JWT_SECRET=kalibata
+    depends_on:
+      - mongo
+    container_name: blogapp-server
+    
+  mongo:
+    image: mongo
+    volumes:
+      - mongo_data:/data/db
+
+  nginx:
+    image: nginx:1.29-alpine
+    volumes:
+      - ./nginx.conf:/etc/nginx/nginx.conf:ro
+    ports:
+      - 8080:80
+    container_name: reverse-proxy
+    depends_on:
+      - client
+      - server
+
+volumes:
+  mongo_data:
